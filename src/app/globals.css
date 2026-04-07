@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+:root {
+  --background: #06090f;
+  --foreground: #c8d6e5;
+  --cyan: #38f0ff;
+  --cyan-dim: #38f0ff40;
+  --cyan-glow: #38f0ff18;
+  --panel-bg: #0a0f18;
+  --panel-border: #1a2a3a;
+  --panel-border-hover: #2a3a4a;
+}
+
+body {
+  font-family: "Inter", "SF Pro", -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #06090f 0%, #0a1018 40%, #080d16 100%);
+}
+
+/* ─── Panel ─── */
+
+.mc-panel {
+  position: relative;
+  background: linear-gradient(135deg, var(--panel-bg) 0%, #080d14 100%);
+  border: 1px solid var(--panel-border);
+  border-radius: 0.75rem;
+  overflow: hidden;
+}
+
+.mc-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(135deg, #38f0ff06, transparent 50%);
+}
+
+/* ─── Glow text ─── */
+
+.glow-cyan {
+  color: var(--cyan);
+  text-shadow: 0 0 10px #38f0ff60, 0 0 30px #38f0ff20;
+}
+
+/* ─── Mission Control Grid ─── */
+
+.mc-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 1024px) {
+  .mc-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .mc-grid { grid-template-columns: 1fr; }
+}
+
+/* ─── Monitor card ─── */
+
+.mc-monitor {
+  transition: border-color 0.2s, box-shadow 0.2s, filter 0.2s;
+}
+
+.mc-monitor:hover {
+  box-shadow: 0 0 16px #38f0ff18, 0 0 32px #38f0ff08;
+}
+
+.mc-monitor:hover .mc-monitor-body {
+  filter: brightness(1.15);
+}
+
+/* ─── CRT scan lines ─── */
+
+.mc-scanlines {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+  z-index: 2;
+}
+
+/* ─── Vignette ─── */
+
+.mc-vignette {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0, 0, 0, 0.4) 100%);
+  z-index: 3;
+}
+
+/* ─── Header accent ─── */
+
+.mc-header-accent {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  opacity: 0.4;
+}
+
+/* ─── Animations ─── */
+
+@keyframes mc-rec-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.mc-rec {
+  animation: mc-rec-blink 1.5s ease-in-out infinite;
+}
+
+@keyframes mc-led-pulse {
+  0%, 100% { box-shadow: 0 0 4px var(--cyan); }
+  50% { box-shadow: 0 0 8px var(--cyan), 0 0 12px var(--cyan-dim); }
+}
+
+.mc-led-online {
+  animation: mc-led-pulse 2s ease-in-out infinite;
+}
+
+@keyframes mc-live-pulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+.mc-live {
+  animation: mc-live-pulse 2s ease-in-out infinite;
+}
+
+/* ─── Offline static noise ─── */
+
+@keyframes mc-static {
+  0% { background-position: 0 0; }
+  100% { background-position: 100px 100px; }
+}
+
+.mc-offline-static {
+  position: relative;
+}
+
+.mc-offline-static::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.04;
+  animation: mc-static 0.5s steps(10) infinite;
+}
+
+/* ─── Expand hint ─── */
+
+.mc-expand-hint {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.mc-monitor:hover .mc-expand-hint {
+  opacity: 1;
+}
+
+/* ─── Back button ─── */
+
+.mc-btn {
+  background: transparent;
+  border: 1px solid var(--panel-border);
+  color: var(--cyan);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.mc-btn:hover {
+  border-color: var(--cyan-dim);
+  background: #38f0ff08;
+}
